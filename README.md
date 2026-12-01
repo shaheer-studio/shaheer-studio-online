@@ -28,7 +28,7 @@ For now customers use the Studio with their **10 free welcome-bonus credits**, p
 - **Owner area.** The owner (protected by `OWNER_PIN`) sees customers, orders (records), sales, the pooled credit total, and promo codes, and fulfils/rejects orders and adds credits.
 - **Background themes with sound.** Animated background videos (Cars City, Montage) with a theme switcher, sound on/off, and a volume slider. Sound starts on the customer's first tap, as browsers require.
 - **White-label by design.** No provider name, no API keys, and no account names anywhere in the customer-facing site. Keys live server-side only, in environment variables.
-- **Free domain.** The site runs on Render's free tier, and Render's free subdomain (e.g. `https://shaheer-studio-online.onrender.com`) is the free domain — no domain purchase is needed.
+- **Free domain.** The site runs on EthioDeploy's free tier, and its free subdomain (e.g. `https://shaheer-studio-online.ethiodeploy.app`) is the free domain — no domain purchase is needed, and no card is needed either.
 
 ## Run locally
 
@@ -46,7 +46,32 @@ Then open http://localhost:3000.
 
 Fill in the minimum in `.env` to try it: a `SESSION_SECRET` (any long random string) and an `OWNER_PIN` (any PIN you choose). **No API keys are needed for the landing page and login demo** — the site runs without them and shows clear "not configured" messages where a real service is missing. The app uses a local SQLite database file when `DATABASE_URL` is empty, so there is nothing else to install.
 
-## Deploy on Render (free tier)
+## Deploy without a card (EthioDeploy — recommended)
+
+**No credit/debit card is needed for this path.** EthioDeploy's Free plan needs no card: one project, live at `<project-slug>.ethiodeploy.app` with HTTPS, 256 MB RAM / 0.5 CPU, a managed Postgres addon (512 MB, does not expire) whose `DATABASE_URL` is injected automatically, and a redeploy on every push to the repo. The app runs as a long-lived container there, so the background video poller (every 10 s) and the 45–60 s generation calls work as designed.
+
+Exact steps:
+
+1. **Push this folder to GitHub** (repo `shaheer-studio/shaheer-studio-online`, branch `main`) — the code is already there.
+2. **Create an EthioDeploy account** at https://ethiodeploy.com — sign in with GitHub (no card, no payment). Install the EthioDeploy GitHub App on the `shaheer-studio-online` repo when asked.
+3. Click **New Project**, pick the repo. EthioDeploy detects Node.js from `package.json` and runs `npm start` (`node server.js`). If the repo's `Dockerfile` is present it builds that instead — either path works.
+4. **Add the Postgres addon** (Postgres, 512 MB, Free) to the project. It injects `DATABASE_URL` automatically — do not set it by hand. (Alternative: a free Neon Postgres project — no card either — and paste its connection string as `DATABASE_URL` by hand. The app enables TLS automatically for Neon.)
+5. In the project's **Environment** tab, set:
+   - `NODE_ENV=production`
+   - `SESSION_SECRET=<a long random hex string>` — generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. The server refuses to start in production without it.
+   - `BASE_URL=https://<your-project-slug>.ethiodeploy.app` (your project's live URL)
+   - `OWNER_PIN=<your owner PIN>` — the PIN you were given in chat (keep it private; it can be changed later in the same tab)
+   - `NIXPACKS_NODE_VERSION=24` (runs the app on Node 24; the default build is Node 22, which also works)
+   - Leave `ASKDODO_API_KEYS`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, `SMTP_*`, `RECAPTCHA_*`, `WHATSAPP_NUMBER`, `TWILIO_*` **empty for now** — the site still runs and shows clear "not configured" messages instead of crashing.
+6. Click **Deploy**, wait for the build and the health check (`/healthz`) to pass, then **open the URL** and try the login flow. The first visit after the app has slept can take up to ~30 seconds to wake up — EthioDeploy holds the request while the app boots.
+
+The EthioDeploy URL (e.g. `https://shaheer-studio-online.ethiodeploy.app`) is the site's free domain — share that link with anyone; no domain purchase is needed. A custom domain can be attached later (paid plan) without rebuilding.
+
+Free-plan limits to know: the app **sleeps after 30 minutes without traffic** and wakes on the next request (first visitor waits a little); the container has **256 MB of RAM**, so the app caps its own Node heap at 192 MB (`NODE_OPTIONS=--max-old-space-size=192`, set in the `Dockerfile` and in the env list below); while asleep the video poller pauses, but it resumes within 10 s of waking and the Gallery also polls any unfinished job on demand, so no job is lost — only delayed. EthioDeploy also documents a monthly quota of 50 GB-hours of memory / 20 CPU-hours for background workers; whether the free web service counts against it is not stated on their pages, so watch the dashboard usage in the first month.
+
+## Deploy on Render (free tier) — BLOCKED: needs a card
+
+> **Do not use this path unless a card is added.** Render now demands a credit/debit card for identity verification before it creates any service or Blueprint, even on the free tier (confirmed 2026-12-01: the "Add Card" dialog appears before any repo can be chosen; the $1 temporary authorisation is not a charge, but no card was added and nothing was deployed). The `render.yaml` Blueprint is kept in the repo for later, if a card is ever added. The steps below are left as-is for that case.
 
 1. **Create a Render account** at https://render.com — it needs an email address.
 2. **Push this folder to a GitHub repo** (or connect Render to your repo — Render can deploy straight from GitHub).
@@ -64,15 +89,15 @@ Note: on Render's free tier the web service sleeps after inactivity, so the firs
 
 | Name | Required? | What it does |
 | --- | --- | --- |
-| `PORT` | No (Render sets it) | Port the server listens on. Locally: 3000. |
-| `BASE_URL` | Yes, on deploy | Public URL of the site, e.g. `https://shaheer-studio-online.onrender.com`. Used for links and the Google OAuth redirect URI. |
-| `DATABASE_URL` | No locally / set by Render | Postgres connection string. When set, the app uses Postgres; when empty, it uses local SQLite. |
+| `PORT` | No (the host sets it) | Port the server listens on. Locally: 3000. |
+| `BASE_URL` | Yes, on deploy | Public URL of the site, e.g. `https://shaheer-studio-online.ethiodeploy.app`. Used for links and the Google OAuth redirect URI. |
+| `DATABASE_URL` | No locally / injected by the host | Postgres connection string. When set, the app uses Postgres; when empty, it uses local SQLite. On EthioDeploy the Postgres addon injects it; on Neon, paste the connection string by hand. |
 | `DB_FILE` | No | Path to the local SQLite database file. Only used when `DATABASE_URL` is empty. |
-| `SESSION_SECRET` | Yes | Long random secret that signs session cookies. Render generates one from `render.yaml`. |
-| `ASKDODO_API_KEYS` | Yes, for real generation | Comma-separated API keys, server-side only. These feed the pooled credits customers use. Add them **only** as an env var on Render — never in chat, never in code. |
+| `SESSION_SECRET` | Yes | Long random secret that signs session cookies. Set it in the host's Environment tab (the server refuses to start in production without it). Render generates one from `render.yaml`. |
+| `ASKDODO_API_KEYS` | Yes, for real generation | Comma-separated API keys, server-side only. These feed the pooled credits customers use. Add them **only** as an env var on your host — never in chat, never in code. |
 | `GOOGLE_CLIENT_ID` | Yes, for real Google login | OAuth client ID from Google Cloud Console (APIs & Services → Credentials → OAuth client ID, Web). |
 | `GOOGLE_CLIENT_SECRET` | Yes, for real Google login | OAuth client secret from the same Google Cloud OAuth client. |
-| `GOOGLE_REDIRECT_URI` | Yes, for real Google login | Full redirect URI registered in the Google Cloud OAuth client, e.g. `https://shaheer-studio-online.onrender.com/auth/google/callback`. Must match exactly. |
+| `GOOGLE_REDIRECT_URI` | Yes, for real Google login | Full redirect URI registered in the Google Cloud OAuth client, e.g. `https://shaheer-studio-online.ethiodeploy.app/auth/google/callback`. Must match exactly. |
 | `SMTP_HOST` | Yes, for real email codes | SMTP server host, e.g. `smtp.gmail.com`. |
 | `SMTP_PORT` | Yes, for real email codes | SMTP port, usually 587 (TLS) or 465 (SSL). |
 | `SMTP_USER` | Yes, for real email codes | SMTP login username — usually the email address that sends the codes. |
@@ -85,14 +110,16 @@ Note: on Render's free tier the web service sleeps after inactivity, so the firs
 | `TWILIO_ACCOUNT_SID` | No (SMS off until set) | Twilio account SID, for optional SMS notifications. |
 | `TWILIO_AUTH_TOKEN` | No (SMS off until set) | Twilio auth token, for optional SMS notifications. |
 | `TWILIO_FROM` | No (SMS off until set) | Twilio sender number for SMS notifications, e.g. `+1234567890`. SMS is sent only when all three `TWILIO_*` vars are set AND the customer has saved a phone number. |
+| `NODE_OPTIONS` | No (set on 256 MB hosts) | `--max-old-space-size=192` — caps the Node heap so the app fits in a 256 MB container (EthioDeploy Free). The `Dockerfile` sets this already; set it by hand when the host builds without the Dockerfile. |
+| `NIXPACKS_NODE_VERSION` | No (EthioDeploy only) | `24` — runs the app on Node 24 instead of the host's default Node 22. Ignored when the host builds the `Dockerfile`. |
 
 ## What the owner still has to provide
 
-1. **Render account email** — to create the free Render account and receive deploy notifications.
+1. **EthioDeploy account** — sign in with GitHub at https://ethiodeploy.com (no card). If you use Neon's Postgres instead of EthioDeploy's own addon, a Neon account too (https://neon.tech — also no card).
 2. **Google Cloud OAuth client** — a Web OAuth client ID + secret, with the deployed URL registered as the authorised redirect URI (`<BASE_URL>/auth/google/callback`). This can only be finished once the site has its real public URL.
 3. **An SMTP / email service** — so verification codes really reach customers' inboxes. A Gmail App Password works (Google Account → Security → 2-Step Verification → App passwords).
 4. **reCAPTCHA v2 keys** — site key + secret key from the Google reCAPTCHA Admin Console.
-5. **AskDodo API keys** — added **only** as the `ASKDODO_API_KEYS` environment variable on Render, never in chat and never in code.
+5. **AskDodo API keys** — added **only** as the `ASKDODO_API_KEYS` environment variable on your host, never in chat and never in code.
 6. **WhatsApp number** — the number customers reach support on (the floating WhatsApp button stays hidden until `WHATSAPP_NUMBER` is set).
 
 Payment details (JazzCash / Easypaisa numbers, or a payment gateway) are **not** needed yet — payment is intentionally not included in this version and will be added later.
@@ -104,7 +131,7 @@ Payment details (JazzCash / Easypaisa numbers, or a payment gateway) are **not**
 - **The gateway calls are implemented from the verified contract (live probes, 2026-12-01):** generations/balance base is `https://gateway.askdodo.com/v1/`, catalog is `GET /api/v1/models?type=video|image|text`. Video is async (submit → poll every 10s → download via our own proxy route, so the raw result URL is never shown to customers). Image is synchronous. **Prices are per tier, not per model:** the same video model costs different credits at 480p vs 720p (e.g. Seedance 2.5 Flash 5s = 39 credits at 480p, 85 at 720p), so the shop prices and submits each video at one resolution, and only offers resolutions the model provides; images are rendered and charged at the 1K tier only (a model's 4K price can be several times its 1K price). **Chat is charged a flat 1 credit per message because the gateway publishes no per-model chat price in its catalog** — that flat rate was chosen deliberately, not measured from the provider. The exact submit/poll response shapes and the balance response shape are still unverified (no real key exists here), so the first real generation after deploy should be a cheap test (for example a 1-credit image) before any customer order is fulfilled.
 - **The owner's current keys were recently returning `INVALID_KEY` on balance checks**, so pool totals may show an error until that is resolved with the provider. This does not silently take anyone's money: if generation is not accepted, the shop fails honestly and never charges the customer.
 - **Prices lose money at the provider's rate.** At the provider's published rate ($1 = 100 credits), a 1000-credit plan costs the owner $10 to supply but sells for $3, 2500 costs $25 but sells for $5, and 4000 costs $40 but sells for $7. The owner has been told this and has kept the $3 / $5 / $7 prices for now; revisit them before taking real orders at volume.
-- **Render free tier sleeps.** After ~15 minutes of inactivity the service spins down and the next visit takes up to a minute to wake. Paid plans remove this.
+- **EthioDeploy free tier sleeps.** After ~30 minutes without traffic the app stops and the next visit takes up to ~30 seconds to wake it. While asleep the video poller pauses; it resumes within 10 s of waking, and the Gallery polls unfinished jobs on demand, so jobs are delayed, not lost. Paid plans remove this. (Render's free tier also sleeps and, since 2026-12-01, needs a card before any service can be created at all.)
 
 ## Demo gallery + theme videos
 

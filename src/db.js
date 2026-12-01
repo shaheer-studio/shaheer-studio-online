@@ -313,11 +313,14 @@ async function init() {
     // Lazy require: SQLite mode never needs the `pg` package installed.
     const { Pool } = require('pg');
     const connectionString = process.env.DATABASE_URL;
-    // Render Postgres needs TLS with a self-signed cert; honour an
-    // explicit PGSSL flag too. Anything else connects without ssl.
+    // TLS for hosted Postgres: Render and Neon both need it (Neon's
+    // connection strings carry sslmode=require and a *.neon.tech host).
+    // Honour an explicit PGSSL flag too. Anything else connects without ssl.
     const pgssl = process.env.PGSSL;
     const useSsl =
       connectionString.includes('render.com') ||
+      connectionString.includes('neon.tech') ||
+      connectionString.includes('sslmode=require') ||
       (pgssl !== undefined && pgssl !== '' && pgssl !== '0' && pgssl !== 'false');
     if (!pgPool) {
       pgPool = new Pool({

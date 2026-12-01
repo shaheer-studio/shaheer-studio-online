@@ -63,7 +63,7 @@ const sms = require('./src/sms');
 const auth = require('./src/auth');
 
 const app = express();
-app.set('trust proxy', 1); // Render terminates TLS in front of us
+app.set('trust proxy', 1); // the host terminates TLS in front of us
 
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
@@ -150,6 +150,12 @@ app.get('/api/config', (req, res) => {
     recaptchaSiteKey: config.RECAPTCHA_SITE_KEY || null,
     recaptchaConfigured: config.hasRecaptcha(),
   });
+});
+
+// Health check for the host (EthioDeploy waits for this before marking
+// the deploy live). Cheap and stateless — no DB, no gateway call.
+app.get('/healthz', (req, res) => {
+  res.json({ ok: true });
 });
 
 app.get('/api/pool', async (req, res) => {

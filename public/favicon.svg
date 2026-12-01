@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="0.35" stop-color="#db2777"/>
+      <stop offset="0.7" stop-color="#06b6d4"/>
+      <stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+    <mask id="sMask" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <path d="M45 18 C40 13 31 11 25 14 C18 17 16 24 21 29 C26 34 35 34 41 39 C47 44 44 51 36 53 C29 55 21 52 17 46" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <g mask="url(#sMask)">
+    <rect x="2" y="2" width="60" height="60" fill="#ffffff"/>
+    <path d="M-16 26 q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V40 H-16 Z" fill="#06b6d4" opacity="0.85"/>
+    <path d="M-16 36 q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V50 H-16 Z" fill="#38bdf8" opacity="0.7"/>
+    <path d="M-16 46 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V62 H-16 Z" fill="#bae6fd" opacity="0.8"/>
+  </g>
+</svg>

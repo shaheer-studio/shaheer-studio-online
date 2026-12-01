@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1"
+  },
+  "description": "Customer-facing shop for Shaheer Studio Online — sells generation credits (video, image, chat) drawn from the owner's pooled API keys. White-label: no provider name, no keys, no account names anywhere customers can see.",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "server.js",
+  "name": "shaheer-studio-online",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "type": "commonjs",
+  "version": "1.0.0"
+}

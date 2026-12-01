@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaheer Studio Online — Video, Image aur Chat</title>
+<meta name="description" content="Shaheer Studio Online — credits lein, video, image aur chat banayein, sab ek jagah.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- Background themes -->
+<video id="bgVideo" autoplay muted loop playsinline preload="auto">
+  <source id="bgVideoSource" src="themes/cars-city.mp4" type="video/mp4">
+</video>
+<div id="bgGradient" aria-hidden="true"></div>
+<div class="bg-overlay" aria-hidden="true"></div>
+
+<!-- Theme bar -->
+<header class="themebar">
+  <div class="themebar-inner">
+    <a class="brand" href="#" id="brandHome" aria-label="Shaheer Studio Online — Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="logo-svg" width="38" height="38" viewBox="0 0 64 64" role="img" aria-label="Shaheer Studio logo">
+          <defs>
+            <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7c3aed"/>
+              <stop offset="0.35" stop-color="#db2777"/>
+              <stop offset="0.7" stop-color="#06b6d4"/>
+              <stop offset="1" stop-color="#ea580c"/>
+            </linearGradient>
+            <mask id="logoSMask" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+              <path d="M45 18 C40 13 31 11 25 14 C18 17 16 24 21 29 C26 34 35 34 41 39 C47 44 44 51 36 53 C29 55 21 52 17 46" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+            </mask>
+          </defs>
+          <rect x="0" y="0" width="64" height="64" rx="14" fill="url(#logoBg)"/>
+          <g mask="url(#logoSMask)">
+            <rect x="0" y="0" width="64" height="64" fill="#ffffff"/>
+            <path class="logo-wave logo-wave-1" d="M-64 24 q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V40 H-64 Z" fill="#06b6d4" opacity="0.9"/>
+            <path class="logo-wave logo-wave-2" d="M-64 34 q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V50 H-64 Z" fill="#38bdf8" opacity="0.75"/>
+            <path class="logo-wave logo-wave-3" d="M-64 44 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V64 H-64 Z" fill="#bae6fd" opacity="0.85"/>
+          </g>
+        </svg>
+      </span>
+      <span class="brand-text">Shaheer Studio <span class="brand-sub">Online</span></span>
+    </a>
+    <div class="theme-controls" role="group" aria-label="Theme aur sound">
+      <div class="lang-switch" role="group" aria-label="Language / Zuban">
+        <button type="button" class="lang-btn" data-lang="ur" id="langUr" aria-pressed="true">اردو</button>
+        <button type="button" class="lang-btn" data-lang="en" id="langEn" aria-pressed="false">EN</button>
+      </div>
+      <span class="theme-label" data-i18n="themeLabel">Theme:</span>
+      <div class="theme-switch" id="themeSwitch">
+        <button type="button" class="theme-btn" data-theme="cars" aria-pressed="true">Cars City</button>
+        <button type="button" class="theme-btn" data-theme="montage" aria-pressed="false">Montage</button>
+        <button type="button" class="theme-btn" data-theme="band" aria-pressed="false">Band</button>
+      </div>
+      <button type="button" class="sound-btn" id="btnSound" aria-pressed="false">🔇 Sound: Off</button>
+      <label class="vol-wrap" for="volSlider">
+        <span class="vol-label" data-i18n="volumeLabel">Volume</span>
+        <input type="range" id="volSlider" min="0" max="100" value="70" step="1" aria-label="Volume">
+        <span class="vol-pct" id="volPct">70%</span>
+      </label>
+    </div>
+  </div>
+</header>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- WhatsApp support (shown only when the server returns a number) -->
+<a id="waBtn" class="wa-btn" href="#" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" hidden>
+  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffffff" d="M16 3C9.4 3 4 8.4 4 15c0 2.4.7 4.6 2 6.5L4 29l7.7-2c1.8.9 3.9 1.5 6 1.5h.3C24.6 28.5 29 23.1 29 16.5 29 9.9 23.6 3 16 3zm0 23.2c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-4.6 1.2 1.2-4.5-.3-.4c-1-1.6-1.6-3.5-1.6-5.4 0-5.6 4.6-10.2 10.2-10.2S26.2 9.9 26.2 15.5 21.6 26.2 16 26.2zm5.6-7.6c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.5 5.6 4.9.8.3 1.4.5 1.9.7.8.2 1.5.2 2 .1.6-.1 1.8-.7 2.1-1.5.2-.7.2-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>
+</a>
+
+<main class="wrap">
+
+  <!-- ============ LANDING (public) ============ -->
+  <section id="view-landing" class="view">
+    <div class="hero card">
+      <span class="pill pill-hero" data-i18n="heroPill">Online Studio — Video • Image • Chat</span>
+      <h1><span data-i18n="heroTitle1">Apni video, image aur chat — </span><span class="h1-accent" data-i18n="heroTitle2">sab ek jagah.</span></h1>
+      <p class="hero-sub" data-i18n="heroSub">Credits lein, apna prompt likhein, aur Studio se video, image ya chat banwayein. Gallery mein apni tamam creations mehfooz rahein gi.</p>
+
+      <div class="pool-box" aria-live="polite">
+        <span class="pool-label" data-i18n="poolLabel">Pool mein kul credits</span>
+        <span class="pool-total" id="poolTotal">—</span>
+        <span class="pool-status" id="poolStatus">Load ho raha hai…</span>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="btnStart" data-i18n="btnStart">Login / Shuru karein</button>
+        <a class="btn btn-ghost btn-lg" href="#plans" data-i18n="btnPlans">Plans dekhein</a>
+      </div>
+      <p class="hero-note" data-i18n="heroNote">Login ke baad hi Video, Image aur Chat Studio khulta hai.</p>
+    </div>
+
+    <!-- Plans -->
+    <div class="section-head" id="plans">
+      <h2 data-i18n="plansTitle">Credit Plans</h2>
+      <p data-i18n="plansSub">Signup par 10 free welcome credits milte hain — buying / payment jald aa raha hai.</p>
+    </div>
+    <div class="billing-toggle" role="group" aria-label="Billing">
+      <button type="button" class="billing-btn active" id="billingOnetime" data-billing="onetime" aria-pressed="true" data-i18n="billingOnetime">One-time</button>
+      <button type="button" class="billing-btn" id="billingMonthly" data-billing="monthly" aria-pressed="false" data-i18n="billingMonthly">Monthly</button>
+    </div>
+    <div class="plans-grid" id="planCards">
+      <!-- JS se plans render hote hain (1000/$3, 2500/$5, 4000/$7) -->
+    </div>
+    <p class="plans-note" id="plansNote" data-i18n="plansNote">Buying jald aa raha hai — payment abhi available nahi hai. Signup par 10 free welcome credits milte hain.</p>
+
+    <!-- Demo Gallery -->
+    <div class="section-head" id="demoGallery">
+      <h2 data-i18n="demoTitle">Demo Gallery</h2>
+      <p data-i18n="demoSub">Studio se banayi gayi asli videos — dekhein aur download karein.</p>
+    </div>
+    <div class="demo-grid">
+      <article class="g-item demo-item">
+        <video src="demo/studio-video-1-talking-baby.mp4" controls playsinline preload="metadata"></video>
+        <div class="g-body">
+          <p class="g-prompt">Talking Baby — 4 sec</p>
+          <p><a class="btn btn-ghost btn-sm" href="/api/demo/talking-baby.mp4/download" download data-i18n="downloadBtn">Download</a></p>
+        </div>
+      </article>
+      <article class="g-item demo-item">
+        <video src="demo/studio-video-2-military-baby.mp4" controls playsinline preload="metadata"></video>
+        <div class="g-body">
+          <p class="g-prompt">Military Baby — 10 sec</p>
+          <p><a class="btn btn-ghost btn-sm" href="/api/demo/military-baby.mp4/download" download data-i18n="downloadBtn2">Download</a></p>
+        </div>
+      </article>
+      <article class="g-item demo-item demo-theme">
+        <video src="themes/cars-city.mp4" controls playsinline preload="metadata" muted></video>
+        <div class="g-body">
+          <p class="g-prompt">Cars City</p>
+          <p><a class="btn btn-ghost btn-sm" href="/api/demo/cars-city.mp4/download" download data-i18n="downloadBtn3">Download</a></p>
+        </div>
+      </article>
+      <article class="g-item demo-item demo-theme">
+        <video src="themes/montage.mp4" controls playsinline preload="metadata" muted></video>
+        <div class="g-body">
+          <p class="g-prompt">Montage</p>
+          <p><a class="btn btn-ghost btn-sm" href="/api/demo/montage.mp4/download" download data-i18n="downloadBtn4">Download</a></p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Reviews (landing) -->
+    <div class="section-head" id="reviewsLanding">
+      <h2 data-i18n="reviewsTitle">Reviews</h2>
+      <p data-i18n="reviewsSub">Customers kya kehte hain.</p>
+    </div>
+    <div class="card">
+      <div id="reviewsLandingList"><p class="muted" data-i18n="reviewsLoading">Reviews load ho rahe hain…</p></div>
+    </div>
+
+    <!-- Kaise kaam karta hai -->
+    <div class="section-head">
+      <h2 data-i18n="howTitle">Kaise kaam karta hai?</h2>
+      <p data-i18n="howSub">4 asaan steps — bas itna hi.</p>
+    </div>
+    <ol class="steps-grid">
+      <li class="step-card step-1">
+        <span class="step-num">1</span>
+        <h3 data-i18n="step1Title">Login karein</h3>
+        <p data-i18n="step1Text">Google se login karein ya email par code mangwayein, phir human check poora karein.</p>
+      </li>
+      <li class="step-card step-2">
+        <span class="step-num">2</span>
+        <h3 data-i18n="step2Title">Credits lein</h3>
+        <p data-i18n="step2Text">Signup par 10 free credits milte hain, buying jald aa rahi hai.</p>
+      </li>
+      <li class="step-card step-3">
+        <span class="step-num">3</span>
+        <h3 data-i18n="step3Title">Banayein</h3>
+        <p data-i18n="step3Text">Video Studio, Image Studio ya Chat mein prompt likhein, model chunein aur generate karein.</p>
+      </li>
+      <li class="step-card step-4">
+        <span class="step-num">4</span>
+        <h3 data-i18n="step4Title">Download karein</h3>
+        <p data-i18n="step4Text">Apni tamam videos aur images Gallery mein milen gi — wahan se download kar sakte hain.</p>
+      </li>
+    </ol>
+
+    <!-- Login kaise karein -->
+    <div class="section-head">
+      <h2 data-i18n="loginHowTitle">Login kaise karein?</h2>
+      <p data-i18n="loginHowSub">Teen steps — sirf 2 minute.</p>
+    </div>
+    <div class="login-how card">
+      <div class="login-how-step"><span class="lh-num">1</span><div><strong data-i18n="loginHow1Title">Google ya Email</strong><p data-i18n="loginHow1Text">“Continue with Google” dabayein, ya apni email likh kar code mangwayein.</p></div></div>
+      <div class="login-how-step"><span class="lh-num">2</span><div><strong data-i18n="loginHow2Title">Email Code</strong><p data-i18n="loginHow2Text">6-digit code aap ki Gmail par ayega. 10 minute mein code enter karein.</p></div></div>
+      <div class="login-how-step"><span class="lh-num">3</span><div><strong data-i18n="loginHow3Title">Human Check</strong><p data-i18n="loginHow3Text">“I’m not a robot” wala check poora karein — is se fake aur robot logins rukte hain.</p></div></div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section-head">
+      <h2 data-i18n="faqTitle">Aksar pooche gaye sawal</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary data-i18n="faq1Q">Credits kya hote hain?</summary>
+        <p data-i18n="faq1A">Credits Studio ki currency hain. Har video, image ya chat message ke liye kuch credits lagte hain — model ke saath us ki cost pehle se dikhai jati hai.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq2Q">Payment kab aayegi?</summary>
+        <p data-i18n="faq2A">Buying / payment jald aa rahi hai — abhi payment available nahi hai. Filhal har naye signup par 10 free welcome credits milte hain, aur owner aap ke account mein credits add kar sakta hai.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq3Q">Video banne mein kitna waqt lagta hai?</summary>
+        <p data-i18n="faq3A">Model aur video ki length par depend karta hai — aam tor par kuch seconds se 1–2 minute. Video tayyar hote hi Gallery mein aa jati hai.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq4Q">Login zaroori kyun hai?</summary>
+        <p data-i18n="faq4A">Aap ke credits, orders aur Gallery aap ke account se jure hote hain — is liye pehle login zaroori hai. Login ke baghair studio nazar nahi ata.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq5Q">Video fail ho jaye to credits wapas milen ge?</summary>
+        <p data-i18n="faq5A">Ji — credits sirf tab kat-te hain jab generation kamyab ho. Agar video ya image nahi bani to credits wapas mil jate hain.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ LOGIN GATE ============ -->
+  <section id="view-login" class="view" hidden>
+    <div class="login-card card">
+      <button type="button" class="link-btn back-link" id="btnLoginBack" data-i18n="backHome">← Wapas (Home)</button>
+      <h2 data-i18n="loginTitle">Login karein</h2>
+      <p class="muted" data-i18n="loginSub">Studio kholne ke liye pehle login zaroori hai.</p>
+
+      <ol class="login-steps-indicator" aria-label="Login steps">
+        <li id="indStep1" class="active"><span>1</span> <span data-i18n="loginStep1">Google / Email</span></li>
+        <li id="indStep2"><span>2</span> <span data-i18n="loginStep2">Email Code</span></li>
+        <li id="indStep3"><span>3</span> <span data-i18n="loginStep3">Human Check</span></li>
+      </ol>
+
+      <!-- Step 1 -->
+      <div id="loginStep1" class="login-step">
+        <button type="button" class="btn btn-google btn-block" id="btnGoogle">
+          <span class="g-mark" aria-hidden="true">G</span> <span data-i18n="googleBtn">Continue with Google</span>
+        </button>
+        <p class="google-note" id="googleNote" data-i18n="googleNote">Google se seedha login — koi password nahi.</p>
+        <div class="divider"><span data-i18n="orEmail">ya email se login karein</span></div>
+        <label class="field-label" for="loginEmail" data-i18n="emailLabel">Email address</label>
+        <input type="email" id="loginEmail" class="input" placeholder="apki.email@gmail.com" autocomplete="email" inputmode="email" data-i18n-placeholder="emailPlaceholder">
+        <p class="field-hint" data-i18n="emailHint">Code isi email par bheja jayega.</p>
+        <label class="field-label" for="referralInput" data-i18n="referralLabel">Referral code (agar kisi ne diya ho)</label>
+        <input type="text" id="referralInput" class="input" placeholder="REF-XXXX" autocomplete="off" data-i18n-placeholder="referralPlaceholder">
+        <p class="error" id="loginError1" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary btn-block" id="btnSendCode" data-i18n="sendCodeBtn">Code bhejein</button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="loginStep2" class="login-step" hidden>
+        <p class="muted"><span data-i18n="codeSentText">6-digit code</span> <strong id="codeSentTo">aap ki email</strong> <span data-i18n="codeSentText2">par bheja gaya hai.</span></p>
+        <label class="field-label" for="loginCode" data-i18n="codeLabel">Verification Code</label>
+        <input type="text" id="loginCode" class="input code-input" placeholder="______" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+        <div class="code-meta">
+          <span><span data-i18n="timeLeft">Waqt baqi:</span> <strong id="codeCountdown">10:00</strong></span>
+          <span data-i18n="codeAttempts">Mehdood koshishen allowed hain — ghalat code par dobara try karein.</span>
+        </div>
+        <p class="error" id="loginError2" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary btn-block" id="btnToStep3" data-i18n="toStep3Btn">Aagay — Human Check</button>
+        <div class="row-between">
+          <button type="button" class="link-btn" id="btnResend" data-i18n="resendBtn">Dobara code bhejein</button>
+          <button type="button" class="link-btn" id="backToStep1" data-i18n="changeEmailBtn">Email badlein</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="loginStep3" class="login-step" hidden>
+        <p class="muted" data-i18n="step3Text">Aakhri step — sabit karein ke aap insaan hain, robot nahi.</p>
+        <div id="recaptchaBox" class="recaptcha-box"></div>
+        <div id="humanNotice" class="notice" hidden>
+          <strong data-i18n="humanNoticeTitle">Human check abhi configure nahi hua — owner jald lagayega.</strong>
+          <p data-i18n="humanNoticeText">Aap abhi bhi aagay barh kar login mukammal kar sakte hain.</p>
+        </div>
+        <p class="error" id="loginError3" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary btn-block" id="btnVerify" data-i18n="verifyBtn">Login mukammal karein</button>
+        <p class="terms-consent" data-i18n-html="termsConsent">Login karke aap <a href="terms-ur.html">Terms</a> aur <a href="privacy-ur.html">Privacy Policy</a> se ittefaq karte hain.</p>
+        <div class="row-between">
+          <button type="button" class="link-btn" id="backToStep2" data-i18n="backToCodeBtn">← Code wapas dekhein</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APP SHELL (after login) ============ -->
+  <section id="view-app" class="view" hidden>
+    <div class="app-header card">
+      <div class="app-welcome">
+        <h2 id="welcomeName">Assalam-o-Alaikum!</h2>
+        <p class="muted" id="welcomeEmail"></p>
+      </div>
+      <div class="app-header-actions">
+        <button type="button" class="notif-bell" id="notifBell" aria-label="Notifications" aria-pressed="false">🔔<span class="notif-badge" id="notifBadge" hidden>0</span></button>
+        <span class="wallet-pill" title="Wallet balance"><span data-i18n="walletPillLabel">Wallet:</span> <strong id="walletBalancePill">—</strong> <span data-i18n="creditsWord">credits</span></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnLogout" data-i18n="logoutBtn">Logout</button>
+      </div>
+    </div>
+    <div class="notif-panel card" id="notifPanel" hidden>
+      <div class="row-between">
+        <h3 data-i18n="notifTitle">Notifications</h3>
+        <button type="button" class="link-btn" id="notifClose" data-i18n="closeBtn">Band karein</button>
+      </div>
+      <div id="notifList"><p class="muted" data-i18n="notifLoading">Notifications load ho rahi hain…</p></div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Studio tabs">
+      <button type="button" class="tab-btn active" data-tab="video" role="tab" aria-selected="true">🎬 <span data-i18n="tabVideo">Video Studio</span></button>
+      <button type="button" class="tab-btn" data-tab="image" role="tab" aria-selected="false">🖼️ <span data-i18n="tabImage">Image Studio</span></button>
+      <button type="button" class="tab-btn" data-tab="chat" role="tab" aria-selected="false">💬 <span data-i18n="tabChat">Chat</span></button>
+      <button type="button" class="tab-btn" data-tab="gallery" role="tab" aria-selected="false">🗂️ <span data-i18n="tabGallery">Gallery</span></button>
+      <button type="button" class="tab-btn" data-tab="wallet" role="tab" aria-selected="false">👛 <span data-i18n="tabWallet">Wallet</span></button>
+      <button type="button" class="tab-btn" data-tab="reviews" role="tab" aria-selected="false">⭐ <span data-i18n="tabReviews">Reviews</span></button>
+    </nav>
+
+    <!-- VIDEO -->
+    <div class="tab-panel card" id="tab-video" role="tabpanel">
+      <h3 data-i18n="videoTitle">Video Studio</h3>
+      <p class="muted" data-i18n="videoSub">Prompt likhein, model chunein — video tayyar ho jayegi.</p>
+      <label class="field-label" for="videoPrompt" data-i18n="promptLabel">Prompt</label>
+      <textarea id="videoPrompt" class="input" rows="3" placeholder="Misaal: Aik chhota bacha hansi mazak kar raha hai, colourful background…" data-i18n-placeholder="videoPromptPh"></textarea>
+      <label class="field-label" for="videoModel" data-i18n="modelLabel">Model</label>
+      <select id="videoModel" class="input"><option value="" data-i18n="catalogLoading">Catalog load ho raha hai…</option></select>
+      <p class="field-hint" id="videoCatalogNote" hidden data-i18n="catalogFail">Catalog load nahi hua — dobara koshish karein.</p>
+
+      <span class="field-label" data-i18n="secondsLabel">Seconds</span>
+      <div class="chips" id="videoSeconds">
+        <button type="button" class="chip" data-val="4">4 sec</button>
+        <button type="button" class="chip active" data-val="5">5 sec</button>
+        <button type="button" class="chip" data-val="10">10 sec</button>
+        <button type="button" class="chip" data-val="15">15 sec</button>
+      </div>
+
+      <span class="field-label" data-i18n="aspectLabel">Aspect Ratio</span>
+      <div class="chips" id="videoAspect">
+        <button type="button" class="chip active" data-val="9:16">9:16</button>
+        <button type="button" class="chip" data-val="16:9">16:9</button>
+        <button type="button" class="chip" data-val="1:1">1:1</button>
+      </div>
+
+      <span class="field-label" data-i18n="resolutionLabel">Resolution</span>
+      <div class="chips" id="videoRes">
+        <button type="button" class="chip active" data-val="480p">480p</button>
+        <button type="button" class="chip" data-val="720p">720p</button>
+        <button type="button" class="chip" data-val="1080p">1080p</button>
+      </div>
+
+      <div class="cost-box" id="videoCost" data-i18n="costPickModel">Model chunein — cost yahan dikhe gi.</div>
+      <p class="error" id="videoError" role="alert" hidden></p>
+      <button type="button" class="btn btn-primary btn-block" id="videoSubmit">🎬 <span data-i18n="videoSubmitBtn">Video banayein</span></button>
+      <div class="progress" id="videoProgress" hidden><span class="spinner" aria-hidden="true"></span> <span data-i18n="videoProgress">Video ban raha hai… barae meherbani intezar karein.</span></div>
+      <div class="result" id="videoResult" hidden></div>
+    </div>
+
+    <!-- IMAGE -->
+    <div class="tab-panel card" id="tab-image" role="tabpanel" hidden>
+      <h3 data-i18n="imageTitle">Image Studio</h3>
+      <p class="muted" data-i18n="imageSub">Prompt likhein, model chunein — image tayyar ho jayegi.</p>
+      <label class="field-label" for="imagePrompt" data-i18n="promptLabel2">Prompt</label>
+      <textarea id="imagePrompt" class="input" rows="3" placeholder="Misaal: Aik khoobsurat sunset, paharon ke upar, painting style…" data-i18n-placeholder="imagePromptPh"></textarea>
+      <label class="field-label" for="imageModel" data-i18n="modelLabel2">Model</label>
+      <select id="imageModel" class="input"><option value="" data-i18n="catalogLoading2">Catalog load ho raha hai…</option></select>
+      <p class="field-hint" id="imageCatalogNote" hidden data-i18n="catalogFail2">Catalog load nahi hua — dobara koshish karein.</p>
+      <label class="field-label" for="imageSize" data-i18n="sizeLabel">Size</label>
+      <select id="imageSize" class="input">
+        <option value="1024x1024">1024 × 1024 (1:1)</option>
+        <option value="1024x1792">1024 × 1792 (9:16)</option>
+        <option value="1792x1024">1792 × 1024 (16:9)</option>
+      </select>
+      <div class="cost-box" id="imageCost" data-i18n="costPickModel2">Model chunein — cost yahan dikhe gi.</div>
+      <p class="error" id="imageError" role="alert" hidden></p>
+      <button type="button" class="btn btn-primary btn-block" id="imageSubmit">🖼️ <span data-i18n="imageSubmitBtn">Image banayein</span></button>
+      <div class="progress" id="imageProgress" hidden><span class="spinner" aria-hidden="true"></span> <span data-i18n="imageProgress">Image ban rahi hai… barae meherbani intezar karein.</span></div>
+      <div class="result" id="imageResult" hidden></div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="tab-panel card" id="tab-chat" role="tabpanel" hidden>
+      <h3 data-i18n="chatTitle">Chat</h3>
+      <p class="muted" data-i18n="chatSub">Model chunein aur sawal poochein — jawab yahin milega.</p>
+      <label class="field-label" for="chatModel" data-i18n="modelLabel3">Model</label>
+      <select id="chatModel" class="input"><option value="" data-i18n="catalogLoading3">Catalog load ho raha hai…</option></select>
+      <p class="field-hint" id="chatCatalogNote" hidden data-i18n="catalogFail3">Catalog load nahi hua — dobara koshish karein.</p>
+      <div class="chat-log" id="chatLog" aria-live="polite">
+        <div class="chat-empty" data-i18n="chatEmpty">Abhi koi baat-cheet nahi — neeche apna pehla message likhein.</div>
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" class="input" rows="2" placeholder="Apna message likhein…" data-i18n-placeholder="chatInputPh"></textarea>
+        <button type="button" class="btn btn-primary" id="chatSend" data-i18n="chatSendBtn">Bhejein</button>
+      </div>
+      <p class="error" id="chatError" role="alert" hidden></p>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="tab-panel card" id="tab-gallery" role="tabpanel" hidden>
+      <div class="row-between">
+        <div>
+          <h3 data-i18n="galleryTitle">Gallery</h3>
+          <p class="muted" data-i18n="gallerySub">Aap ki tamam videos aur images yahin mehfooz hain.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnGalleryRefresh" data-i18n="refreshBtn">Refresh</button>
+      </div>
+      <div id="galleryList" class="gallery-grid">
+        <p class="muted" data-i18n="galleryLoading">Gallery load ho rahi hai…</p>
+      </div>
+    </div>
+
+    <!-- WALLET -->
+    <div class="tab-panel card" id="tab-wallet" role="tabpanel" hidden>
+      <h3 data-i18n="walletTitle">Wallet</h3>
+      <div class="wallet-balance-box">
+        <span data-i18n="walletBalanceLabel">Aap ka balance</span>
+        <strong id="walletBalanceBig">—</strong>
+        <span data-i18n="creditsWord2">credits</span>
+      </div>
+      <p class="notice" data-i18n="walletComingSoon">Buying jald aa raha hai — payment abhi available nahi hai. Signup par 10 free welcome credits milte hain.</p>
+
+      <h4 data-i18n="promoTitle">Promo Code</h4>
+      <div class="promo-row">
+        <input type="text" id="promoInput" class="input" placeholder="PROMO-CODE" autocomplete="off" data-i18n-placeholder="promoPlaceholder">
+        <button type="button" class="btn btn-primary" id="promoApplyBtn" data-i18n="applyBtn">Apply</button>
+      </div>
+      <p class="field-hint" id="promoMsg" role="status"></p>
+
+      <h4 data-i18n="referralTitle">Referral — doston ko invite karein</h4>
+      <div class="referral-box">
+        <p><span data-i18n="referralYourCode">Aap ka referral code:</span> <strong id="referralCode">—</strong></p>
+        <p class="muted"><span data-i18n="referralLinkLabel">Share link:</span> <span id="referralLink">—</span></p>
+        <div class="row-between">
+          <button type="button" class="btn btn-ghost btn-sm" id="referralCopyBtn" data-i18n="copyLinkBtn">Link copy karein</button>
+          <span class="muted" id="referralStats">—</span>
+        </div>
+      </div>
+
+      <h4 data-i18n="phoneTitle">SMS Alerts</h4>
+      <label class="field-label" for="phoneInput" data-i18n="phoneLabel">SMS alerts ke liye mobile number (optional)</label>
+      <div class="promo-row">
+        <input type="tel" id="phoneInput" class="input" placeholder="03XX-XXXXXXX" autocomplete="tel" data-i18n-placeholder="phonePlaceholder">
+        <button type="button" class="btn btn-primary" id="phoneSaveBtn" data-i18n="saveBtn">Save</button>
+      </div>
+      <p class="field-hint" id="phoneMsg" role="status"></p>
+
+      <h4 data-i18n="orderHistoryTitle">Order History</h4>
+      <div id="orderHistory"><p class="muted" data-i18n="ordersLoading">Orders load ho rahe hain…</p></div>
+
+      <h4 data-i18n="walletTxTitle">Wallet Transactions</h4>
+      <div id="walletTx"><p class="muted" data-i18n="txLoading">Transactions load ho rahi hain…</p></div>
+    </div>
+
+    <!-- REVIEWS (in-app) -->
+    <div class="tab-panel card" id="tab-reviews" role="tabpanel" hidden>
+      <h3 data-i18n="reviewsAppTitle">Reviews</h3>
+      <p class="muted" data-i18n="reviewsAppSub">Apna tajurba share karein — pehle Studio se koi video ya image banayein.</p>
+      <div id="myReviewBox"></div>
+      <span class="field-label" data-i18n="ratingLabel">Rating</span>
+      <div class="chips" id="reviewStars">
+        <button type="button" class="chip star-btn" data-val="1">⭐ 1</button>
+        <button type="button" class="chip star-btn" data-val="2">⭐ 2</button>
+        <button type="button" class="chip star-btn" data-val="3">⭐ 3</button>
+        <button type="button" class="chip star-btn" data-val="4">⭐ 4</button>
+        <button type="button" class="chip star-btn active" data-val="5">⭐ 5</button>
+      </div>
+      <label class="field-label" for="reviewText" data-i18n="reviewTextLabel">Aap ka review (max 500 characters)</label>
+      <textarea id="reviewText" class="input" rows="3" maxlength="500" placeholder="Studio kaisa laga?…" data-i18n-placeholder="reviewTextPh"></textarea>
+      <p class="error" id="reviewError" role="alert" hidden></p>
+      <button type="button" class="btn btn-primary btn-block" id="reviewSubmitBtn" data-i18n="reviewSubmitBtn">Review bhejein</button>
+      <h4 data-i18n="allReviewsTitle">Tamam Reviews</h4>
+      <div id="reviewsAppList"><p class="muted" data-i18n="reviewsLoading2">Reviews load ho rahe hain…</p></div>
+    </div>
+  </section>
+
+  <!-- ============ OWNER AREA ============ -->
+  <section id="view-owner" class="view" hidden>
+    <div class="owner-card card">
+      <button type="button" class="link-btn back-link" id="btnOwnerBack" data-i18n="backHome2">← Wapas (Home)</button>
+
+      <div id="ownerPinWrap">
+        <h2 data-i18n="ownerTitle">Owner Area</h2>
+        <p class="muted" data-i18n="ownerSub">Sirf owner ke liye — apna PIN likhein.</p>
+        <label class="field-label" for="ownerPin" data-i18n="ownerPinLabel">Owner PIN</label>
+        <input type="password" id="ownerPin" class="input" placeholder="PIN" inputmode="numeric" autocomplete="off">
+        <p class="error" id="ownerError" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary btn-block" id="btnOwnerLogin" data-i18n="ownerLoginBtn">Owner Login</button>
+      </div>
+
+      <div id="ownerDash" hidden>
+        <h2 data-i18n="ownerDashTitle">Owner Dashboard</h2>
+        <p class="muted" data-i18n="ownerDashSub">Customers, orders aur sales — ek nazar mein.</p>
+        <div class="ov-grid">
+          <div class="ov-tile ov-1"><span data-i18n="ovCustomers">Customers</span><strong id="ovCustomers">—</strong></div>
+          <div class="ov-tile ov-2"><span data-i18n="ovOrders">Orders</span><strong id="ovOrders">—</strong></div>
+          <div class="ov-tile ov-3"><span data-i18n="ovRevenue">Sales Revenue</span><strong id="ovRevenue">—</strong></div>
+          <div class="ov-tile ov-4"><span data-i18n="ovCreditsSold">Credits Sold</span><strong id="ovCreditsSold">—</strong></div>
+          <div class="ov-tile ov-5"><span data-i18n="ovPool">Pool Total</span><strong id="ovPool">—</strong></div>
+        </div>
+        <div class="row-between">
+          <h3 data-i18n="ownerOrdersTitle">Orders</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnAdminRefresh" data-i18n="refreshBtn2">Refresh</button>
+        </div>
+        <div id="adminOrders"><p class="muted" data-i18n="ordersLoading2">Orders load ho rahe hain…</p></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <strong>Shaheer Studio Online</strong>
+      <p data-i18n="footerTag">Video • Image • Chat — sab ek jagah.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="#plans" id="footPlans" data-i18n="footPlans">Plans</a>
+      <a href="#" id="footLogin" data-i18n="footLogin">Login</a>
+      <a href="terms-ur.html" id="footTerms" data-i18n="footTerms">Terms</a>
+      <a href="refund-ur.html" id="footRefund" data-i18n="footRefund">Refund Policy</a>
+      <a href="privacy-ur.html" id="footPrivacy" data-i18n="footPrivacy">Privacy Policy</a>
+      <button type="button" class="link-btn footer-owner" id="ownerLink" data-i18n="footOwner">Owner</button>
+    </nav>
+    <p class="footer-copy" data-i18n="footerCopy">© 2026 Shaheer Studio Online. Tamam huqooq mehfooz hain.</p>
+  </div>
+</footer>
+
+</body>
+</html>
